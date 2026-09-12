@@ -18,8 +18,9 @@ class ReportController extends Controller
         $total = Cow::whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
         $sehat = Cow::where('status_pmk', 'sehat')->whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
         $suspect = Cow::where('status_pmk', 'suspect')->whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
+        $belumDiperiksa = Cow::where('status_pmk', 'belum_diperiksa')->whereBetween('created_at', [$startOfWeek, $endOfWeek])->count();
 
-        return view('reports.index', compact('total', 'sehat', 'suspect'));
+        return view('reports.index', compact('total', 'sehat', 'suspect', 'belumDiperiksa', 'startOfWeek', 'endOfWeek'));
     }
 
     public function downloadPdf()

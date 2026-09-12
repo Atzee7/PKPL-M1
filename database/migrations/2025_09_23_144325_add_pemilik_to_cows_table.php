@@ -10,17 +10,21 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::table('cows', function (Blueprint $table) {
-        $table->string('pemilik')->after('kode_sapi'); // tambahkan kolom pemilik
-    });
-}
+    {
+        if (! Schema::hasColumn('cows', 'pemilik')) {
+            Schema::table('cows', function (Blueprint $table) {
+                $table->string('pemilik')->after('kode_sapi');
+            });
+        }
+    }
 
-public function down(): void
-{
-    Schema::table('cows', function (Blueprint $table) {
-        $table->dropColumn('pemilik');
-    });
-}
+    public function down(): void
+    {
+        if (Schema::hasColumn('cows', 'pemilik')) {
+            Schema::table('cows', function (Blueprint $table) {
+                $table->dropColumn('pemilik');
+            });
+        }
+    }
 
 };

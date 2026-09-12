@@ -18,8 +18,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cows/checkup', [CowController::class, 'storeCheckup'])->name('cows.checkup.store');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/download', [ReportController::class, 'downloadPdf'])->name('reports.download');
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/download', [ReportController::class, 'downloadPdf'])->name('reports.download');
     Route::get('/settings', [ProfileController::class, 'edit'])->name('settings.edit');
     Route::post('/settings', [ProfileController::class, 'update'])->name('settings.update');
     Route::get('/cows/create', [CowController::class, 'create'])->name('cows.create'); // form tambah sapi
@@ -36,8 +34,12 @@ Route::get('/dashboard', function () {
     $totalSapi = Cow::count();
     $sapiSehat = Cow::where('status_pmk', 'sehat')->count();
     $sapiSuspect = Cow::where('status_pmk', 'suspect')->count();
+    $sapiBelumDiperiksa = Cow::where('status_pmk', 'belum_diperiksa')->count();
+    $recentCows = Cow::latest()->take(5)->get();
+    $recentCheckups = \App\Models\Checkup::with('cow')->latest()->take(6)->get();
+    $persentaseSehat = $totalSapi > 0 ? round(($sapiSehat / $totalSapi) * 100) : 0;
 
-    return view('dashboard', compact('totalSapi', 'sapiSehat', 'sapiSuspect'));
+    return view('dashboard', compact('totalSapi', 'sapiSehat', 'sapiSuspect', 'sapiBelumDiperiksa', 'recentCows', 'recentCheckups', 'persentaseSehat'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

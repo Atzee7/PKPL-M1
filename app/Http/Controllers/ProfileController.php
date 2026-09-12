@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -15,38 +16,53 @@ class ProfileController extends Controller
         // Pastikan path view sesuai foldermu
     }
 
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
-        $user = Auth::user();
+        $user = $request->user();
 
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'nullable|string|max:255|unique:users,username,' . $user->id,
-            'profile_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'email' => [
+                'nullable',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                Rule::unique('users')->ignore($user->id),
+            ],
         ]);
 
-        // Update nama
-        $user->name = $request->name;
+        $user->name = $validated['name'];
 
-        // Update username
-        if ($request->filled('username')) {
-            $user->username = $request->username;
-        }
-
-        // Update foto jika ada
-        if ($request->hasFile('profile_image')) {
-            // Hapus foto lama
-            if ($user->profile_image) {
-                Storage::delete('public/profile_images/' . $user->profile_image);
+        if (! empty($validated['email'])) {
+            if ($user->email !== $validated['email']) {
+                $user->email_verified_at = null;
             }
 
-            $filename = time() . '.' . $request->profile_image->extension();
-            $request->profile_image->storeAs('public/profile_images', $filename);
-            $user->profile_image = $filename;
+            $user->email = $validated['email'];
         }
 
         $user->save();
 
-        return redirect()->route('settings.edit')->with('success', 'Profil berhasil diperbarui!');
+        $targetRoute = $request->routeIs('settings.update') ? 'settings.edit' : 'profile.edit';
+
+        return redirect()->route($targetRoute)->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->validateWithBag('userDeletion', [
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        Auth::logout();
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
     }
 }

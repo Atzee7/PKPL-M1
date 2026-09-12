@@ -21,12 +21,13 @@ class Cow extends Model
      * Accessor untuk mendapatkan URL foto sapi
      */
     public function getFotoUrlAttribute()
-{
-    if ($this->foto) {
-        return url('storage/cows/' . $this->foto);
+    {
+        if ($this->foto) {
+            return asset('storage/' . $this->foto);
+        }
+
+        return null;
     }
-    return asset('images/default-cow.png');
-}
     
     /**
      * Mutator untuk mengatur nama file foto

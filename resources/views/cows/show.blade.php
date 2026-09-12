@@ -1,120 +1,38 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-2xl font-bold text-gray-800 leading-tight">
-            Detail Sapi - {{ $cow->kode_sapi }}
-        </h2>
-    </x-slot>
+    <x-slot name="header"><h1 class="text-base font-semibold text-slate-900">Detail Sapi</h1><p class="hidden text-xs text-slate-500 sm:block">{{ $cow->kode_sapi }}</p></x-slot>
 
-    <div class="grid md:grid-cols-2 gap-6 mb-6">
-        <!-- Informasi Sapi -->
-        <div class="bg-white shadow-lg rounded-xl p-6">
-            <h3 class="text-lg font-semibold mb-4">Informasi Sapi</h3>
-            <div class="space-y-3">
-                <p><strong>Kode Sapi:</strong> {{ $cow->kode_sapi }}</p>
-                <p><strong>Pemilik:</strong> {{ $cow->pemilik }}</p>
-                <p><strong>Status PMK:</strong> 
-                    @switch($cow->status_pmk)
-                        @case('sehat')
-                            <span class="px-3 py-1 text-xs font-medium text-green-800 bg-green-100 rounded-full">Sehat</span>
-                            @break
-                        @case('suspect')
-                            <span class="px-3 py-1 text-xs font-medium text-red-800 bg-red-100 rounded-full">Suspect</span>
-                            @break
-                        @default
-                            <span class="px-3 py-1 text-xs font-medium text-gray-800 bg-gray-100 rounded-full">Belum Diperiksa</span>
-                    @endswitch
-                </p>
-                <p><strong>Terdaftar:</strong> {{ $cow->created_at->format('d-m-Y H:i') }}</p>
-            </div>
-
-            <!-- Tombol Aksi -->
-        </div>
-
-        <!-- Foto Sapi -->
-        <div class="bg-white shadow-lg rounded-xl p-6">
-            <h3 class="text-lg font-semibold mb-4">Foto Sapi</h3>
-            <div class="flex justify-center">
-                <img src="{{ asset('storage/' . $cow->foto) }}" alt="Foto {{ $cow->kode_sapi }}" 
-                     class="w-full max-w-sm h-64 object-cover rounded-lg border border-gray-300 cursor-pointer"
-                     onclick="showPhotoModal('{{ $cow->foto_url }}', '{{ $cow->kode_sapi }}')">
-            </div>
-        </div>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div><a href="{{ route('cows.index') }}" class="text-xs font-medium text-slate-400 hover:text-slate-700">Data Sapi /</a><h2 class="mt-2 text-2xl font-bold text-slate-900">{{ $cow->kode_sapi }}</h2><p class="mt-1 text-sm text-slate-500">Terdaftar {{ $cow->created_at->translatedFormat('d F Y, H:i') }}</p></div>
+        <div class="flex gap-2"><a href="{{ route('cows.index') }}" class="btn-secondary">Kembali</a><a href="{{ route('cows.edit', $cow) }}" class="btn-primary"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4L16.5 3.5z"/></svg>Edit data</a></div>
     </div>
 
-    <!-- Riwayat Pemeriksaan -->
-    <div class="bg-white shadow-lg rounded-xl p-6">
-        <h3 class="text-lg font-semibold mb-4">Riwayat Pemeriksaan</h3>
-
-        @forelse($cow->checkups as $checkup)
-            <div class="mb-4 border-b pb-3 last:border-b-0">
-                <div class="grid md:grid-cols-3 gap-4">
-                    <div>
-                        <p><strong>Tanggal:</strong> {{ $checkup->created_at->format('d-m-Y H:i') }}</p>
-                    </div>
-                    <div>
-                        <p><strong>Status:</strong> 
-                            @if($checkup->status_pmk === 'sehat')
-                                <span class="px-3 py-1 text-xs font-medium text-green-800 bg-green-100 rounded-full">Sehat</span>
-                            @else
-                                <span class="px-3 py-1 text-xs font-medium text-red-800 bg-red-100 rounded-full">Suspect</span>
-                            @endif
-                        </p>
-                    </div>
-                    <div>
-                        @if($checkup->gejala)
-                            <p><strong>Gejala:</strong> 
-                                @php
-                                    $gejala = is_array($checkup->gejala) ? $checkup->gejala : json_decode($checkup->gejala, true);
-                                @endphp
-                                {{ $gejala ? implode(', ', $gejala) : '-' }}
-                            </p>
-                        @endif
-                    </div>
+    <div class="grid gap-5 lg:grid-cols-[320px_1fr]">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="aspect-[4/3] bg-slate-100">
+                @if($cow->foto_url)<img src="{{ $cow->foto_url }}" alt="Foto {{ $cow->kode_sapi }}" class="h-full w-full object-cover">@else<div class="flex h-full items-center justify-center text-sm text-slate-400">Belum ada foto</div>@endif
+            </div>
+            <div class="divide-y divide-slate-100">
+                <div class="flex items-center justify-between px-5 py-4"><span class="text-sm text-slate-500">Kode sapi</span><span class="text-sm font-semibold text-slate-900">{{ $cow->kode_sapi }}</span></div>
+                <div class="flex items-center justify-between px-5 py-4"><span class="text-sm text-slate-500">Pemilik</span><span class="text-sm font-semibold text-slate-900">{{ $cow->pemilik }}</span></div>
+                <div class="flex items-center justify-between px-5 py-4"><span class="text-sm text-slate-500">Status</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold {{ $cow->status_pmk === 'sehat' ? 'bg-green-50 text-green-700' : ($cow->status_pmk === 'suspect' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}"><span class="h-1.5 w-1.5 rounded-full {{ $cow->status_pmk === 'sehat' ? 'bg-green-500' : ($cow->status_pmk === 'suspect' ? 'bg-red-500' : 'bg-amber-500') }}"></span>{{ $cow->status_pmk === 'belum_diperiksa' ? 'Belum diperiksa' : ucfirst($cow->status_pmk) }}</span>
                 </div>
             </div>
-        @empty
-            <div class="text-center py-8">
-                <div class="text-gray-400 mb-4">
-                    <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                </div>
-                <p class="text-gray-500 mb-4">Belum ada pemeriksaan untuk sapi ini.</p>
-                <a href="{{ route('cows.checkup') }}" 
-                   class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
-                    Buat Pemeriksaan
-                </a>
+        </section>
+
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 p-5"><div><h3 class="text-sm font-semibold text-slate-900">Riwayat Pemeriksaan</h3><p class="mt-1 text-xs text-slate-500">{{ $cow->checkups->count() }} catatan pemeriksaan</p></div><a href="{{ route('cows.checkup') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Tambah pemeriksaan →</a></div>
+            <div class="divide-y divide-slate-100">
+                @forelse($cow->checkups as $checkup)
+                    <div class="grid gap-3 p-5 sm:grid-cols-[150px_130px_1fr] sm:items-center">
+                        <div><p class="text-sm font-medium text-slate-800">{{ $checkup->created_at->translatedFormat('d M Y') }}</p><p class="text-xs text-slate-400">{{ $checkup->created_at->format('H:i') }}</p></div>
+                        <span class="w-fit rounded-full px-2.5 py-1 text-xs font-semibold {{ $checkup->status_pmk === 'sehat' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' }}">{{ ucfirst($checkup->status_pmk) }}</span>
+                        <p class="text-sm text-slate-500">{{ $checkup->gejala ? implode(', ', (array) $checkup->gejala) : 'Tidak ada gejala' }}</p>
+                    </div>
+                @empty
+                    <div class="px-5 py-16 text-center"><p class="text-sm text-slate-400">Belum ada riwayat pemeriksaan.</p><a href="{{ route('cows.checkup') }}" class="mt-3 inline-flex text-sm font-semibold text-slate-700">Mulai pemeriksaan →</a></div>
+                @endforelse
             </div>
-        @endforelse
+        </section>
     </div>
-
-    <!-- Modal untuk foto -->
-    <div id="photoModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-lg p-4 max-w-2xl max-h-full overflow-auto">
-            <div class="flex justify-between items-center mb-4">
-                <h3 id="modalTitle" class="text-lg font-semibold"></h3>
-                <button onclick="hidePhotoModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
-            </div>
-            <img id="modalImage" src="" alt="" class="w-full h-auto max-h-96 object-contain">
-        </div>
-    </div>
-
-    <script>
-    function showPhotoModal(photoUrl, cowCode) {
-        document.getElementById('modalImage').src = photoUrl;
-        document.getElementById('modalTitle').textContent = 'Foto Sapi - ' + cowCode;
-        document.getElementById('photoModal').classList.remove('hidden');
-    }
-
-    function hidePhotoModal() {
-        document.getElementById('photoModal').classList.add('hidden');
-    }
-
-    // Close modal when clicking outside
-    document.getElementById('photoModal').addEventListener('click', function(e) {
-        if (e.target === this) {
-            hidePhotoModal();
-        }
-    });
-    </script>
 </x-app-layout>

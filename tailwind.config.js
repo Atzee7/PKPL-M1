@@ -14,6 +14,9 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            boxShadow: {
+                soft: '0 12px 35px -12px rgba(15, 23, 42, 0.14)',
+            },
         },
     },
 

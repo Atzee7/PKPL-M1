@@ -39,27 +39,20 @@ class CowController extends Controller
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // max 2MB
         ]);
 
-        $fotoName = null;
-        
-        // Handle upload foto
-if ($request->hasFile('foto')) {
-    $foto = $request->file('foto');
-    $fotoName = time() . '_' . Str::random(10) . '.' . $foto->getClientOriginalExtension();
+        $path = null;
 
-    // Simpan ke storage/app/public/cows
-    $foto->storeAs('cows', $fotoName, 'public');
+        if ($request->hasFile('foto')) {
+            $foto = $request->file('foto');
+            $fotoName = time() . '_' . Str::random(10) . '.' . $foto->getClientOriginalExtension();
+            $foto->storeAs('cows', $fotoName, 'public');
+            $path = 'cows/' . $fotoName;
+        }
 
-    // Simpan nama ke database
-    $path = 'cows/' . $fotoName;
-} else {
-    $path = null;
-}
-
-Cow::create([
-    'kode_sapi' => $request->kode_sapi,
-    'pemilik' => $request->pemilik,
-    'foto' => $path,
-]);
+        Cow::create([
+            'kode_sapi' => $request->kode_sapi,
+            'pemilik' => $request->pemilik,
+            'foto' => $path,
+        ]);
 
 
         return redirect()->route('cows.index')->with('success', 'Data sapi berhasil ditambahkan.');
@@ -78,29 +71,29 @@ Cow::create([
         $request->validate([
             'kode_sapi' => 'required|string|max:255|unique:cows,kode_sapi,' . $cow->id,
             'pemilik' => 'required|string|max:255',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:', // max 2MB
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $fotoName = $cow->foto; // Keep existing foto if no new foto uploaded
+        $fotoPath = $cow->foto;
         
         // Handle upload foto baru
         if ($request->hasFile('foto')) {
             // Hapus foto lama jika ada
             if ($cow->foto) {
-                Storage::delete('storage/app/public/cows/' . $cow->foto);
+                Storage::disk('public')->delete($cow->foto);
             }
             
             $foto = $request->file('foto');
             $fotoName = time() . '_' . Str::random(10) . '.' . $foto->getClientOriginalExtension();
             
-            // Simpan foto baru
-            $foto->storeAs('storage/app/public/cows', $fotoName);
+            $foto->storeAs('cows', $fotoName, 'public');
+            $fotoPath = 'cows/' . $fotoName;
         }
 
         $cow->update([
             'kode_sapi' => $request->kode_sapi,
             'pemilik' => $request->pemilik,
-            'foto' => $fotoName,
+            'foto' => $fotoPath,
         ]);
 
         return redirect()->route('cows.index')->with('success', 'Data sapi berhasil diperbarui!');
@@ -113,7 +106,7 @@ Cow::create([
     {
         // Hapus foto jika ada
         if ($cow->foto) {
-            Storage::delete('storage/app/public/cows/' . $cow->foto);
+            Storage::disk('public')->delete($cow->foto);
         }
         
         $cow->delete();
@@ -143,7 +136,7 @@ Cow::create([
         \App\Models\Checkup::create([
             'cow_id' => $request->cow_id,
             'status_pmk' => $request->status_pmk,
-            'gejala' => $request->gejala ? json_encode($request->gejala) : null,
+            'gejala' => $request->gejala,
         ]);
 
         // update status sapi terakhir sesuai checkup
